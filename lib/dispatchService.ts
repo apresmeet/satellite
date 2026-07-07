@@ -47,11 +47,14 @@ export async function dispatch(
     let responseText = ''
 
     try {
-      response = await fetch(url, {
+      // Trim defensively — env vars pasted via a dashboard UI commonly pick
+      // up trailing whitespace/newlines that are invisible in the editor but
+      // make fetch() throw "Failed to parse URL" or break exact-match auth.
+      response = await fetch(url.trim(), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-APM-Service-Key': process.env.APM_SERVICE_KEY!,
+          'X-APM-Service-Key': (process.env.APM_SERVICE_KEY ?? '').trim(),
         },
         body: JSON.stringify({
           service,

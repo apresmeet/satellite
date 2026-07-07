@@ -3,7 +3,7 @@ import { dispatch } from '@/lib/dispatchService'
 export async function POST(request: Request) {
   // Verify x-admin-key header
   const adminKey = request.headers.get('x-admin-key')
-  const expectedKey = process.env.ADMIN_KEY
+  const expectedKey = (process.env.ADMIN_KEY ?? '').trim()
 
   if (!adminKey || !expectedKey || adminKey !== expectedKey) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), { 
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     }
 
     const result = await dispatch(
-      process.env.APM_SERVICE_URL!,
+      (process.env.APM_SERVICE_URL ?? '').trim(),
       identifier,
       service,
       'manual-test',
